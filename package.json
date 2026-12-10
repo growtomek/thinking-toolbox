@@ -1,0 +1,12 @@
+{
+  "name": "thinking-toolbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A family game for learning mental models",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "coverage": "node --test --experimental-test-coverage tests/*.test.js",
+    "serve": "python3 -m http.server 8080"
+  }
+}
