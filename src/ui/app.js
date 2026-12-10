@@ -3,7 +3,7 @@ import { allModels, categories, situations } from '../../content/index.js';
 import { t } from '../core/i18n.js';
 import strings from './strings.js';
 import { mount, h } from './dom.js';
-import { getState, currentProfile } from './store.js';
+import { getState, currentProfile, subscribe } from './store.js';
 import { stopSpeaking } from './speech.js';
 import { topBar } from './components.js';
 import { homeScreen } from './screens/home.js';
@@ -66,6 +66,12 @@ function render() {
     h('footer', {}, h('a', { href: 'https://fs.blog/mental-models/', target: '_blank', rel: 'noopener' }, ctx.s('source'))));
   window.scrollTo(0, 0);
 }
+
+// Screens repaint themselves, so keep the points in the top bar fresh on every save.
+subscribe(() => {
+  const header = document.querySelector('header.topbar');
+  if (header) header.replaceWith(topBar(context()));
+});
 
 window.addEventListener('hashchange', render);
 render();

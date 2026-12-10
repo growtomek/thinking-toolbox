@@ -4,7 +4,7 @@ import { t } from '../core/i18n.js';
 import { MAX_STARS, starsFor } from '../core/quiz.js';
 import { rankFor } from '../core/profile.js';
 import { speakButton } from './speech.js';
-import { getState, update, currentProfile } from './store.js';
+import { update, currentProfile } from './store.js';
 
 export function starsRow(count) {
   return h('span.stars', { 'aria-label': `${count}/${MAX_STARS}` },
@@ -80,4 +80,3 @@ export function toast(message) {
   setTimeout(() => el.remove(), 2400);
 }
 
-export const stateLang = () => getState().lang;

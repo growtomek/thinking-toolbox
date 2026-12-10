@@ -13,12 +13,21 @@ export function h(tag, props = {}, ...children) {
   for (const [key, value] of Object.entries(props ?? {})) {
     if (value === undefined || value === null || value === false) continue;
     if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
-    else if (key === 'style' && typeof value === 'object') Object.assign(el.style, value);
+    else if (key === 'style' && typeof value === 'object') setStyle(el, value);
     else if (key === 'class') el.className = [el.className, value].filter(Boolean).join(' ');
     else el.setAttribute(key, value === true ? '' : String(value));
   }
   appendAll(el, children);
   return el;
+}
+
+// CSS custom properties (--cat) only work through setProperty, not plain assignment.
+function setStyle(el, styles) {
+  for (const [prop, val] of Object.entries(styles)) {
+    if (val === undefined || val === null) continue;
+    if (prop.startsWith('--')) el.style.setProperty(prop, String(val));
+    else el.style[prop] = val;
+  }
 }
 
 function appendAll(el, children) {
