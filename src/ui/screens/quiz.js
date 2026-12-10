@@ -28,7 +28,6 @@ function startRound(ctx, focusId) {
     correct: 0,
     phase: 'intro',
     chosen: null,
-    starsBefore: Object.fromEntries(targets.map((m) => [m.id, starsFor(profile.progress, m.id)])),
   };
 }
 

@@ -235,6 +235,12 @@ describe('saved state', () => {
     assert.equal(state.profiles[0].xp, 5);
   });
 
+  test('drops profiles with a missing or invalid level', () => {
+    const base = { id: 'a', name: 'A', avatar: '🦊', progress: {}, missions: [], xp: 0 };
+    const raw = JSON.stringify({ profiles: [base, { ...base, id: 'b', level: 7 }, { ...base, id: 'c', level: 2 }] });
+    assert.deepEqual(parseSavedState(raw).profiles.map((p) => p.id), ['c']);
+  });
+
   test('an unknown language falls back to Polish', () => {
     assert.equal(parseSavedState(JSON.stringify({ lang: 'de', profiles: [] })).lang, 'pl');
   });

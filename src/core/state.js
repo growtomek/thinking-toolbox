@@ -6,7 +6,7 @@ export const DEFAULT_STATE = Object.freeze({ version: STATE_VERSION, lang: 'pl',
 
 const isProfile = (p) =>
   p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.xp === 'number' &&
-  p.progress && typeof p.progress === 'object' && Array.isArray(p.missions);
+  p.progress && typeof p.progress === 'object' && Array.isArray(p.missions) && [1, 2, 3].includes(p.level);
 
 /** @param {string | null} raw @returns {{version: number, lang: string, profiles: object[]}} */
 export function parseSavedState(raw) {

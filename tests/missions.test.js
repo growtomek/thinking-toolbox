@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { weekKey, missionOfTheWeek, missionsThisWeek } from '../src/core/missions.js';
+import { weekKey, missionOfTheWeek, missionsThisWeek, isMissionDoneThisWeek } from '../src/core/missions.js';
 
 const deck = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, level: i < 3 ? 1 : 3 }));
 
@@ -37,5 +37,13 @@ describe('mission of the week', () => {
     const now = new Date(2026, 11, 10);
     const missions = [{ modelId: 'a', at: new Date(2026, 11, 8).getTime() }, { modelId: 'b', at: new Date(2026, 11, 1).getTime() }];
     assert.deepEqual(missionsThisWeek(missions, now).map((m) => m.modelId), ['a']);
+  });
+
+  test('a mission counts once per tool per week', () => {
+    const now = new Date(2026, 11, 10);
+    const missions = [{ modelId: 'a', at: new Date(2026, 11, 8).getTime() }, { modelId: 'b', at: new Date(2026, 11, 1).getTime() }];
+    assert.equal(isMissionDoneThisWeek(missions, 'a', now), true);
+    assert.equal(isMissionDoneThisWeek(missions, 'b', now), false);
+    assert.equal(isMissionDoneThisWeek([], 'a', now), false);
   });
 });

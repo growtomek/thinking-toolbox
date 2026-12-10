@@ -3,6 +3,7 @@ import { h } from '../dom.js';
 import { t } from '../../core/i18n.js';
 import { eligibleModels, starsFor } from '../../core/quiz.js';
 import { completeMission } from '../../core/profile.js';
+import { isMissionDoneThisWeek } from '../../core/missions.js';
 import { currentProfile, updateProfile } from '../store.js';
 import { toolTile, section, backLink, starsRow, celebrate, toast } from '../components.js';
 import { speakButton } from '../speech.js';
@@ -28,17 +29,24 @@ export function toolboxScreen(ctx, [categoryId = 'all']) {
 export function missionBlock(model, ctx) {
   const profile = currentProfile();
   const text = t(model.mission, ctx.lang);
-  return h('section.block.mission', {},
-    h('div.block-head', {}, h('h3', {}, '🚀 ', ctx.s('mission')), speakButton(text, ctx.lang, ctx.s('readAloud'))),
-    h('p', {}, text),
-    profile && h('button.big.primary', {
+  const doneLine = () => h('p.mission-done', {}, '✅ ', ctx.s('missionDoneWeek'));
+  const button = profile && !isMissionDoneThisWeek(profile.missions, model.id, new Date())
+    ? h('button.big.primary', {
       type: 'button',
-      onClick: () => {
-        updateProfile(profile.id, (p) => completeMission(p, model.id, Date.now()));
+      onClick: (e) => {
+        const fresh = currentProfile();
+        if (!fresh || isMissionDoneThisWeek(fresh.missions, model.id, new Date())) return;
+        updateProfile(fresh.id, (p) => completeMission(p, model.id, Date.now()));
+        e.currentTarget.replaceWith(doneLine());
         celebrate();
         toast(ctx.s('missionSaved'));
       },
-    }, '✅ ', ctx.s('weDidIt')));
+    }, '✅ ', ctx.s('weDidIt'))
+    : profile && doneLine();
+  return h('section.block.mission', {},
+    h('div.block-head', {}, h('h3', {}, '🚀 ', ctx.s('mission')), speakButton(text, ctx.lang, ctx.s('readAloud'))),
+    h('p', {}, text),
+    button);
 }
 
 /** The full card for one tool: the explanation children read or hear. */

@@ -39,6 +39,8 @@ export default {
   askYourself: { en: 'Ask yourself', pl: 'Zapytaj siebie' },
   mission: { en: 'Mission', pl: 'Misja' },
   weDidIt: { en: 'We did it!', pl: 'Zrobione!' },
+  missionDoneWeek: { en: 'Done this week. Come back next week for more points.', pl: 'Zrobione w tym tygodniu. Wróć za tydzień po kolejne punkty.' },
+  resumeTimer: { en: 'Resume timer', pl: 'Wznów odliczanie' },
   missionSaved: { en: 'Mission done! +30 points', pl: 'Misja zrobiona! +30 punktów' },
   practise: { en: 'Practise this tool', pl: 'Poćwicz to narzędzie' },
   newTool: { en: 'New tool!', pl: 'Nowe narzędzie!' },

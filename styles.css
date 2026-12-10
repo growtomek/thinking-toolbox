@@ -146,6 +146,7 @@ label { display: block; font-weight: 700; margin: 8px 0 4px; }
 .block-head h3 { margin: 4px 0; }
 .block.ask p { font-weight: 800; font-size: 1.15rem; }
 .mission { background: #dcfce7; color: #14532d; border: 0; border-radius: var(--radius); padding: 14px 18px; margin-top: 16px; }
+.mission-done { font-weight: 800; margin-top: 10px; }
 .speak { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-size: 1.2rem; }
 .speak:active { transform: scale(0.94); }
 .tool-stars { text-align: center; font-size: 1.4rem; }

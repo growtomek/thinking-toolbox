@@ -22,3 +22,8 @@ export function missionsThisWeek(missions, now) {
   const key = weekKey(now);
   return missions.filter((m) => weekKey(new Date(m.at)) === key);
 }
+
+/** One completion per tool per week, so the button cannot be farmed for points. */
+export function isMissionDoneThisWeek(missions, modelId, now) {
+  return missionsThisWeek(missions, now).some((m) => m.modelId === modelId);
+}

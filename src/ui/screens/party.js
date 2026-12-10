@@ -11,10 +11,12 @@ const TURN_SECONDS = 60;
 const RECENT_LIMIT = 10;
 let game = null; // survives language switches during a game
 
+const profilePlayers = () => getState().profiles.map((p) => ({ id: p.id, name: `${p.avatar} ${p.name}` }));
+
 function newGame() {
   return {
     phase: 'setup',
-    players: getState().profiles.map((p) => ({ id: p.id, name: `${p.avatar} ${p.name}` })),
+    players: profilePlayers(),
     level: 2,
     scores: {},
     turn: 0,
@@ -35,6 +37,7 @@ export function partyScreen(ctx) {
     if (mounted && !root.isConnected) { stopTimer(); return; }
     mounted = true;
     mount(root, backLink('#/', ctx), ...view(ctx, paint));
+    if (game) game.repaint = paint; // timer ticks repaint whichever party screen is showing
   };
   paint();
   return root;
@@ -60,7 +63,15 @@ function view(ctx, paint) {
   return playView(ctx, paint);
 }
 
+/** Profiles can change between visits: keep guests, take profiles fresh. */
+function syncPlayers() {
+  const guests = game.players.filter((p) => p.id.startsWith('guest-'));
+  const removed = game.removedIds ?? [];
+  game.players = [...profilePlayers().filter((p) => !removed.includes(p.id)), ...guests];
+}
+
 function setupView(ctx, paint) {
+  syncPlayers();
   const input = h('input.text', { maxlength: 24, placeholder: ctx.s('addName'), 'aria-label': ctx.s('addName') });
   const addPlayer = (e) => {
     e.preventDefault();
@@ -74,7 +85,7 @@ function setupView(ctx, paint) {
     h('p.intro', {}, ctx.s('partyIntro')),
     h('h3', {}, ctx.s('players')),
     h('ul.player-list', {}, game.players.map((p) => h('li', {}, p.name,
-      h('button.link.danger', { type: 'button', 'aria-label': `✕ ${p.name}`, onClick: () => { game.players = game.players.filter((x) => x !== p); paint(); } }, '✕')))),
+      h('button.link.danger', { type: 'button', 'aria-label': `✕ ${p.name}`, onClick: () => { game.removedIds = [...(game.removedIds ?? []), p.id]; game.players = game.players.filter((x) => x !== p); paint(); } }, '✕')))),
     h('form.inline', { onSubmit: addPlayer }, input, h('button.secondary', { type: 'submit' }, ctx.s('add'))),
     h('h3', {}, ctx.s('difficulty')),
     h('div.level-list.row', {}, [1, 2, 3].map((n) => h(`button.level-pick${game.level === n ? '.on' : ''}`, {
@@ -101,7 +112,7 @@ function playView(ctx, paint) {
     game.timer = setInterval(() => {
       game.secondsLeft -= 1;
       if (game.secondsLeft <= 0) stopTimer();
-      paint();
+      game.repaint?.(); // the party screen showing now, which may not be the one that started the timer
     }, 1000);
     paint();
   };
@@ -128,15 +139,22 @@ function playView(ctx, paint) {
         h('p.ask-line', {}, '❓ ', t(model.ask, ctx.lang)),
         h('a.link.small', { href: `#/tool/${model.id}` }, `${ctx.s('whatItIs')} →`))),
     h('div.timer-row', {},
-      game.timer || game.secondsLeft < TURN_SECONDS
-        ? h(`p.timer${game.secondsLeft <= 10 ? '.hurry' : ''}`, {}, game.secondsLeft > 0 ? `⏱ ${game.secondsLeft}` : `⏰ ${ctx.s('timeUp')}`)
-        : h('button.big.secondary', { type: 'button', onClick: startTimer }, '⏱ ', ctx.s('startTimer')),
+      timerControl(ctx, startTimer),
       h('button.link', { type: 'button', onClick: () => { stopTimer(); draw(); paint(); } }, '🔄 ', ctx.s('redraw'))),
     h('h3', {}, ctx.s('howDidTheyDo')),
     h('div.votes', {}, [1, 2, 3].map((n) => h('button.vote', { type: 'button', onClick: () => vote(n) }, ctx.s(`vote${n}`), h('small', {}, ` +${n}`)))),
     scoreboard(ctx),
     h('button.link', { type: 'button', onClick: () => { stopTimer(); game.phase = 'end'; paint(); } }, '🏁 ', ctx.s('endGame')),
   ];
+}
+
+function timerControl(ctx, startTimer) {
+  if (game.secondsLeft <= 0) return h('p.timer.hurry', {}, `⏰ ${ctx.s('timeUp')}`);
+  const display = h(`p.timer${game.secondsLeft <= 10 ? '.hurry' : ''}`, {}, `⏱ ${game.secondsLeft}`);
+  if (game.timer) return display;
+  // Not running: either not started yet, or paused because the screen was left mid-turn.
+  if (game.secondsLeft === TURN_SECONDS) return h('button.big.secondary', { type: 'button', onClick: startTimer }, '⏱ ', ctx.s('startTimer'));
+  return h('div.timer-row', {}, display, h('button.big.secondary', { type: 'button', onClick: startTimer }, '▶ ', ctx.s('resumeTimer')));
 }
 
 function scoreboard(ctx) {
