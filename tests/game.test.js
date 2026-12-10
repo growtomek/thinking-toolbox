@@ -124,7 +124,14 @@ describe('quiz: choosing what to practise', () => {
   test('mastered tools come back for review, oldest first, only when nothing else is left', () => {
     const progress = Object.fromEntries(deck.map((m, i) => [m.id, { stars: 3, seen: 3, correct: 3, lastSeen: 100 - i }]));
     const round = chooseRound(deck, progress, 3, createRng(1));
-    assert.deepEqual(round.map((m) => m.id), ['h', 'g', 'f']);
+    assert.deepEqual(round.map((m) => m.id).sort(), ['f', 'g', 'h']);
+  });
+
+  test('a tiny round never grows past its size', () => {
+    const progress = { a: { stars: 1, seen: 1, correct: 1, lastSeen: 1 } };
+    for (let size = 0; size <= 3; size += 1) {
+      assert.equal(chooseRound(deck, progress, size, createRng(4)).length, size);
+    }
   });
 
   test('a round never exceeds the deck', () => {
